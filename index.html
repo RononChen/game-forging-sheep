@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>再敲一下就收手 · 2027开运金羊炉</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 顶部轻状态栏与拟真全网播报 -->
+    <header class="top-bar">
+      <div class="brand-row">
+        <div class="title-wrap" id="brandTitle" role="button" tabindex="0" aria-label="再敲一下就收手">
+          <span class="year-pill">2027 丁未羊年</span>
+          <h1 class="game-title">再敲一下就收手</h1>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn" id="btnBgm" aria-label="背景音乐开关">🎵</button>
+          <button type="button" class="icon-btn" id="btnSound" aria-label="音效开关">🔊</button>
+          <button type="button" class="icon-btn" id="btnCodex" aria-label="神羊图鉴">羊鉴</button>
+        </div>
+      </div>
+
+      <!-- 实时滚动攀比播报条（100% 本地离线） -->
+      <div class="ticker-bar" aria-live="polite">
+        <span class="ticker-dot"></span>
+        <div class="ticker-text" id="tickerText">广东欧皇 刚见好就收带走 ￥66,666</div>
+      </div>
+    </header>
+
+    <!-- 核心数值看板 -->
+    <section class="stats-strip">
+      <div class="stat-card stat-level">
+        <span class="stat-label">当前品阶</span>
+        <strong class="stat-value" id="uiLevel">+0 泥胚小羊</strong>
+      </div>
+      <div class="stat-card stat-worth">
+        <span class="stat-label">当前估值</span>
+        <strong class="stat-value gold-text" id="uiWorth">￥88</strong>
+      </div>
+      <div class="stat-card stat-best">
+        <span class="stat-label">历史巅峰</span>
+        <strong class="stat-value" id="uiBest">+0</strong>
+      </div>
+    </section>
+
+    <!-- 主舞台：9:16 视觉焦点（单击即可触发，零弹窗阻挡） -->
+    <main class="stage-area" id="stageArea">
+      <canvas id="gameCanvas" class="game-canvas" aria-label="开运金羊锻造炉"></canvas>
+
+      <!-- 浮动提示层：暴击区数量 / 转速 / 连击 / 风险 -->
+      <div class="stage-badges">
+        <div class="risk-pill" id="uiRiskPill">安全热身 · 暴击区零爆</div>
+        <div class="zone-pill" id="uiZonePill">🎯 金区×1 · 1.0x速</div>
+      </div>
+
+      <div class="combo-pill hidden" id="uiComboPill">🔥 连踩暴击 x2</div>
+
+      <!-- 底部轻指引：单指点画面或按钮都能敲 -->
+      <div class="timing-hint" id="uiTimingHint">
+        踩中 <span class="hint-gold">随机金色暴击区</span> 爆率直降！第 4/6/8 锤暴击区 <strong>+1</strong>
+      </div>
+
+      <!-- 飘字反馈层 -->
+      <div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+    </main>
+
+    <!-- 底部核心双按钮区（贪心博弈） -->
+    <footer class="control-dock">
+      <!-- 护身符 / 风险提示条 -->
+      <div class="charm-row">
+        <button type="button" class="charm-toggle" id="btnCharm">
+          <span class="charm-icon">🧧</span>
+          <span class="charm-text" id="uiCharmText">启用防碎符（本局剩 1 张 · +4起可用）</span>
+        </button>
+        <span class="next-preview" id="uiNextPreview">下阶估值 ￥288</span>
+      </div>
+
+      <!-- 主按钮：再敲一锤 -->
+      <button type="button" class="btn-forge" id="btnForge">
+        <span class="btn-forge-main" id="uiForgeMain">🔨 再敲一锤！冲刺 +1</span>
+        <span class="btn-forge-sub" id="uiForgeSub">基础成功率 100% · 点准金区最高 100%</span>
+      </button>
+
+      <!-- 次按钮：见好就收 / 立即重开 -->
+      <div class="sub-actions">
+        <button type="button" class="btn-cashout" id="btnCashout" disabled>
+          <span id="uiCashoutText">💰 见好就收 · 先敲 1 锤开局</span>
+        </button>
+      </div>
+    </footer>
+
+    <!-- 结算与 3:4 战绩晒图弹窗 -->
+    <div class="modal-backdrop hidden" id="resultModal" role="dialog" aria-modal="true">
+      <div class="modal-card result-card">
+        <div class="result-header">
+          <span class="result-tag" id="resTag">见好就收</span>
+          <h2 class="result-title" id="resTitle">落袋为安 · 稳健赢家</h2>
+          <p class="result-subtitle" id="resSubtitle">击败全网 86.42% 赌怪，截图发评论区比比！</p>
+        </div>
+
+        <div class="poster-frame">
+          <img id="posterPreview" class="poster-img" alt="2027羊年战绩晒图卡片" />
+        </div>
+
+        <div class="result-tip">👆 长按上方 3:4 战绩图直接保存，发小红书 / 评论区晒战绩</div>
+
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="btnSavePoster">📥 保存战绩图</button>
+          <button type="button" class="btn-secondary" id="btnPlayAgain">🔥 不服！再来一炉</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 神羊进化图鉴弹窗 -->
+    <div class="modal-backdrop hidden" id="codexModal" role="dialog" aria-modal="true">
+      <div class="modal-card codex-card">
+        <div class="codex-header">
+          <div>
+            <h2>🐑 2027 羊年神羊图鉴</h2>
+            <p class="codex-sub" id="codexStats">已解锁 1/8 阶 · 累计碎炉 0 次</p>
+          </div>
+          <button type="button" class="close-btn" id="btnCloseCodex" aria-label="关闭图鉴">✕</button>
+        </div>
+        <div class="codex-grid" id="codexGrid"></div>
+      </div>
+    </div>
+
+    <!-- 极隐蔽导演录屏面板（连点左上标题 5 下呼出，专供录 15 秒爆款 A/B 切片） -->
+    <div class="director-bar hidden" id="directorBar">
+      <span class="director-label">🎬 切片录屏预设</span>
+      <button type="button" class="dir-btn" id="dirNormal">正常随机</button>
+      <button type="button" class="dir-btn dir-danger" id="dirCrash">A版：+10必碎</button>
+      <button type="button" class="dir-btn dir-gold" id="dirGod">B版：+9三连封神</button>
+      <button type="button" class="dir-btn" id="dirClose">隐藏</button>
+    </div>
+  </div>
+
+  <!-- 严格遵守小红书 CSP：全部外置经典脚本，零内联 JS，零外链 -->
+  <script src="./platform.js"></script>
+  <script src="./audio.js"></script>
+  <script src="./renderer.js"></script>
+  <script src="./poster.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
